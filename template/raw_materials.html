@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nature Sip | Raw Materials</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f2f6ef;
+            color: #26382c;
+            font-family: Arial, sans-serif;
+        }
+
+        main { max-width: 1250px; margin: auto; }
+        a { color: #28613b; }
+        h1, h2 { color: #28613b; }
+
+        section {
+            margin: 22px 0;
+            padding: 24px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px #243b2b12;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            font-weight: bold;
+        }
+
+        input, button {
+            min-width: 0;
+            min-height: 42px;
+            padding: 9px 11px;
+            border: 1px solid #cbd8ca;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            background: #28613b;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .use-button { background: #537b35; }
+        .delete-button { background: #a83c3c; }
+        .status-low { color: #a83c3c; font-weight: bold; }
+        .status-ok { color: #28613b; }
+        .message { padding: 11px; background: #fff4e8; border-radius: 7px; }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #dfe7dd;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th { color: #28613b; }
+        td input { width: 100%; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions form { margin: 0; }
+        .actions .use-form { display: flex; gap: 8px; }
+        .actions .use-form input { width: 100px; }
+
+        @media (max-width: 650px) {
+            body { padding: 16px; }
+            section { padding: 18px; }
+            .add-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <p><a href="{{ url_for('dashboard') }}">← Back to Dashboard</a></p>
+    <h1>Raw Material Management</h1>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    <section>
+        <h2>Add Raw Material</h2>
+
+        <form class="add-form" method="post" action="{{ url_for('raw_materials') }}">
+            <input type="hidden" name="action" value="add">
+
+            <label>
+                Material name
+                <input name="name" required>
+            </label>
+
+            <label>
+                Current quantity
+                <input name="quantity" type="number" min="0" step="0.01" required>
+            </label>
+
+            <label>
+                Low-stock threshold
+                <input name="threshold" type="number" min="0" step="0.01" required>
+            </label>
+
+            <button type="submit">Add Material</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Current Stock</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Material</th>
+                        <th>Quantity</th>
+                        <th>Threshold</th>
+                        <th>Status</th>
+                        <th>Amount used</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for material in materials %}
+                    <tr>
+                        <td>{{ material.material_id }}</td>
+
+                        <td>
+                            <input
+                                form="edit-{{ material.material_id }}"
+                                name="name"
+                                value="{{ material.name }}"
+                                required
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                form="edit-{{ material.material_id }}"
+                                name="quantity"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="{{ material.stock_qty }}"
+                                required
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                form="edit-{{ material.material_id }}"
+                                name="threshold"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="{{ material.threshold }}"
+                                required
+                            >
+                        </td>
+
+                        <td>
+                            {% if material.stock_qty <= material.threshold %}
+                                <span class="status-low">Low Stock</span>
+                            {% else %}
+                                <span class="status-ok">Available</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <input
+                                form="use-{{ material.material_id }}"
+                                name="used_quantity"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Amount"
+                                required
+                            >
+                        </td>
+
+                        <td class="actions">
+                            <form
+                                id="edit-{{ material.material_id }}"
+                                method="post"
+                                action="{{ url_for('raw_materials') }}"
+                            >
+                                <input type="hidden" name="action" value="edit">
+                                <input type="hidden" name="material_id"
+                                       value="{{ material.material_id }}">
+                                <button type="submit">Save</button>
+                            </form>
+
+                            <form
+                                id="use-{{ material.material_id }}"
+                                method="post"
+                                action="{{ url_for('raw_materials') }}"
+                            >
+                                <input type="hidden" name="action" value="use">
+                                <input type="hidden" name="material_id"
+                                       value="{{ material.material_id }}">
+                                <button class="use-button" type="submit">Use</button>
+                            </form>
+
+                            <form method="post" action="{{ url_for('raw_materials') }}">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="material_id"
+                                       value="{{ material.material_id }}">
+                                <button class="delete-button" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7">No raw materials have been added yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

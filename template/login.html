@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nature Sip | Admin Login</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: #f1f6ee;
+      color: #26382c;
+      font-family: Arial, sans-serif;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 38px;
+      background: #ffffff;
+      border: 1px solid #dce8d9;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(30, 70, 45, 0.12);
+    }
+
+    .nature-sip-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 32px;
+      color: #24613b;
+      text-decoration: none;
+    }
+
+    .logo-leaf {
+      font-size: 34px;
+    }
+
+    .logo-name {
+      font-family: Georgia, serif;
+      font-size: 36px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .logo-name strong {
+      color: #e5a92f;
+    }
+
+    .logo-tagline {
+      margin-top: 7px;
+      color: #647568;
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    h2 {
+      margin: 0 0 22px;
+      color: #24613b;
+      text-align: center;
+    }
+
+    .error {
+      margin-bottom: 18px;
+      padding: 12px;
+      color: #a12626;
+      background: #fff0f0;
+      border-radius: 8px;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd9c7;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      color: #ffffff;
+      background: #24613b;
+      border: 0;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #194c2d;
+    }
+
+    .note {
+      margin: 18px 0 0;
+      color: #647568;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-card">
+    <a class="nature-sip-logo" href="{{ url_for('login') }}">
+      <span class="logo-leaf" aria-hidden="true">🍃🥤</span>
+      <span class="logo-name">Nature <strong>Sip</strong></span>
+      <span class="logo-tagline">Sip Healthy, Live Fresh</span>
+    </a>
+
+    <h2>Admin Login</h2>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <label for="username">Username</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit">Log In</button>
+    </form>
+
+    <p class="note">Authorized administrators only.</p>
+  </main>
+</body>
+</html>

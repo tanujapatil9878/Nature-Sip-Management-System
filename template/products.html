@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nature Sip | Product Management</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 26px; background: #f2f6ef; color: #26382c; font-family: Arial, sans-serif; }
+        main { max-width: 1400px; margin: auto; }
+        a { color: #28613b; }
+        h1, h2 { color: #28613b; }
+        section { margin: 20px 0; padding: 22px; background: white; border-radius: 14px; box-shadow: 0 8px 24px #243b2b12; }
+        form { display: grid; gap: 10px; }
+        .add-form { grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr auto; align-items: end; }
+        .product-row { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr 1fr; gap: 10px; align-items: end; margin: 10px 0; padding: 12px; background: #fbfdfb; border: 1px solid #dfe7dd; border-radius: 10px; }
+        .edit-form { grid-column: 1 / 6; grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr; align-items: end; }
+        .delete-form { grid-column: 6; grid-row: 1; }
+        label { display: grid; gap: 6px; font-weight: bold; }
+        input, select, button { width: 100%; min-width: 0; min-height: 42px; padding: 9px; border: 1px solid #cbd8ca; border-radius: 7px; font: inherit; }
+        button { border: 0; background: #28613b; color: white; font-weight: bold; cursor: pointer; }
+        .delete-button { background: #a83c3c; }
+        .empty { color: #68766b; }
+        @media (max-width: 900px) {
+            body { padding: 16px; }
+            .add-form, .product-row, .edit-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .edit-form { grid-column: 1; }
+            .delete-form { grid-column: 1; grid-row: auto; }
+        }
+        @media (max-width: 540px) {
+            .add-form, .product-row, .edit-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="{{ url_for('dashboard') }}">← Back to Dashboard</a></p>
+    <h1>Product Management</h1>
+
+    <section>
+        <h2>Add Menu Product</h2>
+        <form class="add-form" method="post" action="{{ url_for('products') }}">
+            <input type="hidden" name="action" value="add">
+            <label>Product name
+                <input name="name" placeholder="Mango Milkshake" required>
+            </label>
+            <label>Category
+                <select name="category" required>
+                    <option value="">Choose category</option>
+                    <option>Fruit Milkshake</option>
+                    <option>Fruit Mastani</option>
+                    <option>Fruit Juice</option>
+                    <option>Hot Beverages</option>
+                    <option>Cold Beverages</option>
+                    <option>Oil-Free Snacks</option>
+                </select>
+            </label>
+            <label>Size
+                <select name="size" required>
+                    <option>Regular</option>
+                    <option>Half</option>
+                    <option>Full</option>
+                </select>
+            </label>
+            <label>Price (₹)
+                <input name="price" type="number" min="0" step="0.01" required>
+            </label>
+            <label>Stock
+                <input name="stock" type="number" min="0" step="1" value="0" required>
+            </label>
+            <button type="submit">Add Product</button>
+        </form>
+    </section>
+
+    {% set categories = ["Fruit Milkshake", "Fruit Mastani", "Fruit Juice", "Hot Beverages", "Cold Beverages", "Oil-Free Snacks"] %}
+
+    {% for category in categories %}
+    <section>
+        <h2>{{ category }}</h2>
+        {% set found = namespace(value=false) %}
+
+        {% for product in products %}
+            {% if product.category == category %}
+                {% set found.value = true %}
+                <div class="product-row">
+                    <form class="edit-form" method="post" action="{{ url_for('products') }}">
+                        <input type="hidden" name="action" value="edit">
+                        <input type="hidden" name="product_id" value="{{ product.product_id }}">
+
+                        <label>Name
+                            <input name="name" value="{{ product.name }}" required>
+                        </label>
+                        <label>Category
+                            <select name="category" required>
+                                {% for option in categories %}
+                                <option value="{{ option }}" {% if product.category == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>Size
+                            <select name="size" required>
+                                {% for option in ["Regular", "Half", "Full"] %}
+                                <option value="{{ option }}" {% if product.size == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>Price (₹)
+                            <input name="price" type="number" min="0" step="0.01" value="{{ product.price }}" required>
+                        </label>
+                        <label>Stock
+                            <input name="stock" type="number" min="0" step="1" value="{{ product.stock }}" required>
+                        </label>
+                        <button type="submit">Save</button>
+                    </form>
+
+                    <form class="delete-form" method="post" action="{{ url_for('products') }}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="product_id" value="{{ product.product_id }}">
+                        <button class="delete-button" type="submit">Delete</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        {% if not found.value %}
+        <p class="empty">No products in this category yet.</p>
+        {% endif %}
+    </section>
+    {% endfor %}
+</main>
+</body>
+</html>

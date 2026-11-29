@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nature Sip | Profit Summary</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 35px;
+      background: #f1f6ee;
+      color: #26382c;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(1000px, 100%);
+      margin: 0 auto;
+    }
+
+    .back-link {
+      color: #24613b;
+      font-size: 18px;
+    }
+
+    h1 {
+      margin: 24px 0;
+      color: #24613b;
+    }
+
+    .panel {
+      padding: 30px;
+      background: #ffffff;
+      border: 1px solid #dce8d9;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(30, 70, 45, 0.08);
+    }
+
+    .period-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .period-options a {
+      padding: 12px 20px;
+      color: #24613b;
+      text-decoration: none;
+      font-weight: bold;
+      border: 1px solid #24613b;
+      border-radius: 8px;
+    }
+
+    .period-options a.active,
+    .period-options a:hover {
+      color: #ffffff;
+      background: #24613b;
+    }
+
+    .period-title {
+      margin-bottom: 20px;
+      color: #647568;
+      font-size: 18px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 0;
+      border-bottom: 1px solid #dce8d9;
+      font-size: 20px;
+    }
+
+    .summary-row strong {
+      text-align: right;
+    }
+
+    .summary-row.profit {
+      color: #24613b;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .summary-row {
+        font-size: 17px;
+      }
+
+      .summary-row.profit {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a class="back-link" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+    <h1>Profit Summary</h1>
+
+    <section class="panel">
+      <nav class="period-options" aria-label="Report period">
+        <a href="{{ url_for('profit', period='daily') }}"
+           class="{% if period == 'daily' %}active{% endif %}">
+          Daily
+        </a>
+
+        <a href="{{ url_for('profit', period='weekly') }}"
+           class="{% if period == 'weekly' %}active{% endif %}">
+          Weekly
+        </a>
+
+        <a href="{{ url_for('profit', period='monthly') }}"
+           class="{% if period == 'monthly' %}active{% endif %}">
+          Monthly
+        </a>
+      </nav>
+
+      <div class="period-title">{{ period_label }} totals</div>
+
+      <div class="summary-row">
+        <span>Bill Sales</span>
+        <strong>₹{{ "%.2f"|format(total_sales|float) }}</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Recorded Expenses</span>
+        <strong>₹{{ "%.2f"|format(total_expenses|float) }}</strong>
+      </div>
+
+      <div class="summary-row profit">
+        <span>Sales minus Expenses</span>
+        <strong>₹{{ "%.2f"|format(net_profit|float) }}</strong>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

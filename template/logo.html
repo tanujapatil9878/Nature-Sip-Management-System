@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nature Sip</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #f1f6ee;
+      font-family: Arial, sans-serif;
+    }
+
+    .logo {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 35px 45px;
+      color: #24613b;
+      text-align: center;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid #dce8d9;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(30, 70, 45, 0.12);
+    }
+
+    .logo-icon {
+      margin-bottom: 8px;
+      font-size: 48px;
+    }
+
+    .logo-name {
+      font-family: Georgia, serif;
+      font-size: 48px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .logo-name strong {
+      color: #e5a92f;
+    }
+
+    .tagline {
+      margin-top: 12px;
+      color: #647568;
+      font-size: 16px;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+  <a class="logo" href="{{ url_for('dashboard') }}" aria-label="Nature Sip dashboard">
+    <span class="logo-icon" aria-hidden="true">🍃🥤</span>
+    <span class="logo-name">Nature <strong>Sip</strong></span>
+    <span class="tagline">Sip Healthy, Live Fresh</span>
+  </a>
+</body>
+</html>

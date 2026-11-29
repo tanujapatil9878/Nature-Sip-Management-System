@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nature Sip | Billing</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #f1f6ee;
+      color: #26382c;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(1200px, 100%);
+      margin: auto;
+    }
+
+    h1, h2 {
+      color: #24613b;
+    }
+
+    a {
+      color: #24613b;
+    }
+
+    .panel {
+      margin: 22px 0;
+      padding: 25px;
+      background: #ffffff;
+      border: 1px solid #dce8d9;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(30, 70, 45, 0.08);
+    }
+
+    .message {
+      margin: 18px 0;
+      padding: 13px;
+      background: #fff3d8;
+      border-radius: 8px;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      flex: 1;
+      min-width: 180px;
+      flex-direction: column;
+      gap: 7px;
+      font-weight: bold;
+    }
+
+    input, select, button {
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1px solid #cbd9c7;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      color: white;
+      background: #24613b;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #194c2d;
+    }
+
+    .remove-button {
+      background: #ad3d3d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px;
+      border-bottom: 1px solid #dce8d9;
+      text-align: left;
+    }
+
+    th {
+      color: #24613b;
+    }
+
+    .total {
+      margin-top: 20px;
+      text-align: right;
+      color: #24613b;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .empty {
+      color: #647568;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 16px;
+      }
+
+      .panel {
+        padding: 18px;
+        overflow-x: auto;
+      }
+
+      form {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      label, input, select, button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+    <h1>Billing</h1>
+
+    {% if message %}
+      <div class="message">{{ message }}</div>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Add an Item to the Bill</h2>
+
+      <form method="POST" action="{{ url_for('billing') }}">
+        <input type="hidden" name="action" value="add_item">
+
+        <label>
+          Product and size
+          <select name="product_id" required>
+            <option value="">Choose a product</option>
+            {% for product in products %}
+              <option value="{{ product.product_id }}">
+                {{ product.name }}
+                {% if product.size and product.size != "Regular" %}
+                  ({{ product.size }})
+                {% endif %}
+                — ₹{{ "%.2f"|format(product.price|float) }}
+                — Stock: {{ product.stock }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          Quantity
+          <input type="number" name="quantity" min="1" value="1" required>
+        </label>
+
+        <button type="submit">Add Item</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Current Bill</h2>
+
+      {% if cart_items %}
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for item in cart_items %}
+              <tr>
+                <td>
+                  {{ item.product.name }}
+                  {% if item.product.size and item.product.size != "Regular" %}
+                    ({{ item.product.size }})
+                  {% endif %}
+                </td>
+                <td>₹{{ "%.2f"|format(item.product.price|float) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ "%.2f"|format(item.line_total|float) }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('billing') }}">
+                    <input type="hidden" name="action" value="remove_item">
+                    <input type="hidden" name="product_id"
+                           value="{{ item.product.product_id }}">
+                    <button class="remove-button" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="total">
+          Total: ₹{{ "%.2f"|format(cart_total|float) }}
+        </div>
+
+        <form method="POST" action="{{ url_for('billing') }}"
+              style="margin-top: 24px;">
+          <input type="hidden" name="action" value="generate_bill">
+
+          <label>
+            Customer
+            <select name="customer_id" required>
+              <option value="">Choose a customer</option>
+              {% for customer in customers %}
+                <option value="{{ customer.customer_id }}">
+                  {{ customer.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label>
+            Payment method
+            <select name="payment_method" required>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
+          </label>
+
+          <button type="submit">Create Bill</button>
+        </form>
+      {% else %}
+        <p class="empty">No items added yet. Choose a product above.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

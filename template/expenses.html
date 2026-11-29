@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nature Sip | Expenses</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: Arial, sans-serif;
+      background: #f2f6ef;
+      color: #243b2a;
+    }
+
+    a { color: #28613b; }
+    h1 { color: #245b37; }
+
+    section {
+      margin: 20px 0;
+      padding: 24px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 18px rgba(36, 59, 42, 0.08);
+    }
+
+    .expense-form, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, button {
+      padding: 10px;
+      border: 1px solid #cbd5c8;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #28613b;
+      border: 0;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1d4d2e; }
+    button.delete { background: #a63d40; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #e1e7df;
+      text-align: left;
+    }
+
+    th { color: #28613b; }
+
+    .total {
+      color: #28613b;
+      font-size: 22px;
+    }
+
+    @media (max-width: 800px) {
+      body { padding: 16px; }
+      section { overflow-x: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <p><a href="/dashboard">← Back to Dashboard</a></p>
+  <h1>Expense Management</h1>
+
+  <section>
+    <h2>Record an Expense</h2>
+    <form class="expense-form" method="post" action="/expenses">
+      <input type="hidden" name="action" value="add">
+      <input name="type" placeholder="Expense type (e.g. rent)" required>
+      <input name="amount" type="number" min="0.01" step="0.01"
+             placeholder="Amount" required>
+      <input name="expense_date" type="date" required>
+      <button type="submit">Add Expense</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Expenses</h2>
+
+    {% for expense in expenses %}
+    <form id="edit-{{ expense.expense_id }}" method="post"
+          action="/expenses"></form>
+    <form id="delete-{{ expense.expense_id }}" method="post"
+          action="/expenses"
+          onsubmit="return confirm('Delete this expense?');"></form>
+    {% endfor %}
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for expense in expenses %}
+        <tr>
+          <td>
+            {{ expense.expense_id }}
+            <input form="edit-{{ expense.expense_id }}" type="hidden"
+                   name="action" value="edit">
+            <input form="edit-{{ expense.expense_id }}" type="hidden"
+                   name="expense_id" value="{{ expense.expense_id }}">
+          </td>
+          <td>
+            <input form="edit-{{ expense.expense_id }}" name="type"
+                   value="{{ expense.type }}" required>
+          </td>
+          <td>
+            <input form="edit-{{ expense.expense_id }}" name="amount"
+                   type="number" min="0.01" step="0.01"
+                   value="{{ expense.amount }}" required>
+          </td>
+          <td>
+            <input form="edit-{{ expense.expense_id }}" name="expense_date"
+                   type="date"
+                   value="{{ expense.expense_date.strftime('%Y-%m-%d') }}"
+                   required>
+          </td>
+          <td>
+            <div class="actions">
+              <button form="edit-{{ expense.expense_id }}" type="submit">
+                Save
+              </button>
+
+              <input form="delete-{{ expense.expense_id }}" type="hidden"
+                     name="action" value="delete">
+              <input form="delete-{{ expense.expense_id }}" type="hidden"
+                     name="expense_id" value="{{ expense.expense_id }}">
+              <button class="delete"
+                      form="delete-{{ expense.expense_id }}" type="submit">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No expenses recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3 class="total">Total expenses: ₹{{ total_expenses }}</h3>
+  </section>
+</body>
+</html>

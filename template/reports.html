@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nature Sip | Business Reports</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 32px;
+            background: #f2f6ef;
+            color: #243b2b;
+            font-family: Arial, sans-serif;
+        }
+        main { max-width: 1200px; margin: auto; }
+        a { color: #28613b; }
+        h1 { color: #28613b; }
+        section {
+            margin: 22px 0;
+            padding: 24px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px #243b2b12;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 14px;
+        }
+        label { display: grid; gap: 6px; }
+        input, button {
+            padding: 10px 12px;
+            border: 1px solid #cbd8ca;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        button {
+            border: 0;
+            background: #28613b;
+            color: white;
+            cursor: pointer;
+        }
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 36px;
+            font-size: 18px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #dfe7dd;
+            text-align: left;
+        }
+        th { color: #28613b; }
+        .table-wrap { overflow-x: auto; }
+        @media (max-width: 600px) {
+            body { padding: 18px; }
+            section { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="{{ url_for('dashboard') }}">← Back to Dashboard</a></p>
+    <h1>Business Reports</h1>
+
+    <section>
+        <h2>Filter by bill and expense date</h2>
+        <form method="get" class="filters">
+            <label>
+                Start date
+                <input type="date" name="start_date" value="{{ start_date }}">
+            </label>
+            <label>
+                End date
+                <input type="date" name="end_date" value="{{ end_date }}">
+            </label>
+            <button type="submit">Apply Filter</button>
+            <a href="{{ url_for('reports') }}">Clear</a>
+        </form>
+    </section>
+
+    <section>
+        <h2>Financial Summary</h2>
+        <div class="summary">
+            <span>Total Bill Sales: <strong>₹{{ "%.2f"|format(total_sales|float) }}</strong></span>
+            <span>Total Expenses: <strong>₹{{ "%.2f"|format(total_expenses|float) }}</strong></span>
+            <span>Sales minus Expenses:
+                <strong>₹{{ "%.2f"|format((total_sales|float) - (total_expenses|float)) }}</strong>
+            </span>
+        </div>
+    </section>
+
+    <section>
+        <h2>Bill Report</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Customer ID</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Date &amp; Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td>{{ bill.bill_id }}</td>
+                        <td>{{ bill.customer_id }}</td>
+                        <td>{{ bill.product_name }}</td>
+                        <td>{{ bill.quantity }}</td>
+                        <td>₹{{ "%.2f"|format(bill.total_amount|float) }}</td>
+                        <td>{{ bill.bill_date.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No bills found for these dates.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

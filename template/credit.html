@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nature Sip | Customer Credit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px;
+      background: #f1f6ee;
+      color: #26382c;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+    }
+
+    a {
+      color: #24613b;
+    }
+
+    h1,
+    h2 {
+      color: #24613b;
+    }
+
+    .panel {
+      margin: 22px 0;
+      padding: 26px;
+      background: #ffffff;
+      border: 1px solid #dce8d9;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(30, 70, 45, 0.08);
+    }
+
+    .message {
+      margin: 18px 0;
+      padding: 13px;
+      color: #26382c;
+      background: #e8f1e5;
+      border-radius: 8px;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid #cbd9c7;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      color: #ffffff;
+      background: #24613b;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #194c2d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 13px;
+      border-bottom: 1px solid #dce8d9;
+      text-align: left;
+    }
+
+    th {
+      color: #24613b;
+    }
+
+    .empty {
+      color: #647568;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 18px;
+      }
+
+      .panel {
+        padding: 18px;
+        overflow-x: auto;
+      }
+
+      form {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      input,
+      select,
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+    <h1>Customer Credit</h1>
+
+    {% if message %}
+      <div class="message">{{ message }}</div>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Record a Payment</h2>
+
+      <form method="POST" action="{{ url_for('credit') }}">
+        <label>
+          Customer
+          <select name="customer_id" required>
+            <option value="">Choose a customer</option>
+            {% for customer in customers %}
+              <option value="{{ customer.customer_id }}">
+                {{ customer.name }} — Due ₹{{ "%.2f"|format(customer.pending_amount|float) }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          Amount paid
+          <input
+            type="number"
+            name="amount_paid"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter amount"
+            required
+          >
+        </label>
+
+        <label>
+          Payment method
+          <select name="payment_mode" required>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+          </select>
+        </label>
+
+        <button type="submit">Record Payment</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Pending Dues</h2>
+
+      {% if customers %}
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Pending Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for customer in customers %}
+              <tr>
+                <td>{{ customer.name }}</td>
+                <td>₹{{ "%.2f"|format(customer.pending_amount|float) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">No customers found.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Payment History</h2>
+
+      {% if payments %}
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Amount Paid</th>
+              <th>Method</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for payment in payments %}
+              <tr>
+                <td>{{ payment.name }}</td>
+                <td>₹{{ "%.2f"|format(payment.amount_paid|float) }}</td>
+                <td>{{ payment.mode }}</td>
+                <td>{{ payment.payment_date }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">No payments have been recorded yet.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
